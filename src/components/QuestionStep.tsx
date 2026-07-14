@@ -349,7 +349,7 @@ export function isQuestionAnswered(question: Question, answers: Answers): boolea
     case "bmi":
       return !!answers.height && !!answers.weight;
     case "slider":
-      return answers.q8 !== undefined;
+      return true;
     case "multi":
       return (answers.q9?.length ?? 0) > 0;
     case "dual-toggle":

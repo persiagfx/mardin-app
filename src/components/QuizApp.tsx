@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Answers } from "@/lib/types";
+import { Answers, ScoringResult } from "@/lib/types";
 import { questions, TOTAL_QUESTIONS } from "@/lib/quiz-data";
 import { scoreQuiz } from "@/lib/scoring";
 import { IntroScreen } from "./IntroScreen";
@@ -17,6 +17,7 @@ export function QuizApp() {
   const [stage, setStage] = useState<Stage>("intro");
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
+  const [result, setResult] = useState<ScoringResult | null>(null);
 
   const currentQuestion = questions[questionIndex];
 
@@ -38,8 +39,20 @@ export function QuizApp() {
 
   const restart = () => {
     setAnswers({});
+    setResult(null);
     setQuestionIndex(0);
     setStage("intro");
+  };
+
+  const submitPhone = (phone: string) => {
+    const computed = scoreQuiz(answers);
+    setResult(computed);
+    setStage("result");
+    fetch("/api/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, answers, result: computed }),
+    }).catch((error) => console.error("Failed to submit quiz result", error));
   };
 
   return (
@@ -61,13 +74,9 @@ export function QuizApp() {
           </div>
         )}
 
-        {stage === "phone" && (
-          <PhoneGateScreen onSubmit={() => setStage("result")} />
-        )}
+        {stage === "phone" && <PhoneGateScreen onSubmit={submitPhone} />}
 
-        {stage === "result" && (
-          <ResultScreen result={scoreQuiz(answers)} onRestart={restart} />
-        )}
+        {stage === "result" && result && <ResultScreen result={result} onRestart={restart} />}
       </div>
     </div>
   );
